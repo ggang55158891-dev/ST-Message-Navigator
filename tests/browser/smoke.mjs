@@ -2868,6 +2868,36 @@ async function run() {
             assert.equal(await page.locator('.stmn-building-card').count(),200);
         });
 
+        await check('AI-01 titles ride on one summary request, are shown and never saved', async setup => {
+            const page = await setup(2, undefined, true);
+            const outcome = await page.evaluate(async () => {
+                const sent = [];
+                window.fetch = async (_url, init) => {
+                    sent.push(JSON.parse(init.body).messages[0].content);
+                    return new Response(JSON.stringify({ choices: [{ message: { content:
+                        '<episode>s</episode>\n<stmn_titles>\n#0 | <b>첫 만남</b>\n</stmn_titles>' } }] }));
+                };
+                const send = () => fetch('/api/backends/chat-completions/generate', { method: 'POST', body: JSON.stringify({
+                    messages: [{ role: 'user', content: '<transcript messages="#0-#1">\n[#0] User: one\n\n[#1] Character: two\n</transcript>\nstarts with <episode>' }] }) });
+                await send();
+                const toggle = document.querySelector('#stmn-ai-titles-enabled');
+                toggle.checked = true;
+                toggle.dispatchEvent(new Event('change'));
+                await send();
+                await new Promise(resolve => setTimeout(resolve, 50));
+                const context = window.__themeAppContext;
+                return { sent, rows: [...document.querySelectorAll('.stmn-ai-titles-results b')].map(b => b.textContent),
+                    metadata: context.chatMetadata, chat: context.chat, saves: window.__themeSaveCount };
+            });
+            assert.equal(outcome.sent.length, 2);
+            assert.doesNotMatch(outcome.sent[0], /stmn_titles/);
+            assert.match(outcome.sent[1], /stmn_titles/);
+            assert.deepEqual(outcome.rows, ['#0 <b>첫 만남</b>', '#1 (제목을 받지 못함)']);
+            assert.deepEqual(outcome.metadata, {});
+            assert.deepEqual(Object.keys(outcome.chat[0]), ['name', 'is_user', 'mes']);
+            assert.equal(outcome.saves, 0);
+        });
+
         await check('10000 messages keep DOM list virtualized', async setup => {
             const page = await setup(10000);
             await page.locator('[data-action="outline"]').click();

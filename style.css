@@ -2476,3 +2476,11 @@ body > .stmn-quiet-tooltip[data-stmn-tooltip-theme="restricted"]{
 body > .stmn-quiet-tooltip[data-stmn-tooltip-theme="sky"][data-stmn-tooltip-sky="day"]{
     background:#f2faff;color:#213e58;border-color:#9bbbd0;
 }
+
+/* AI-01 experiment: titles received with a summary, shown but not saved. */
+#stmn-settings .stmn-ai-titles-body { display: grid; gap: 6px; padding: 8px 4px; font-size: 12px; line-height: 1.5; }
+#stmn-settings .stmn-ai-titles-body p { margin: 0; }
+#stmn-settings .stmn-ai-titles-results { max-height: 320px; overflow: auto; }
+#stmn-settings .stmn-ai-titles-results ol { list-style: none; margin: 4px 0 10px; padding: 0; }
+#stmn-settings .stmn-ai-titles-results li { padding: 4px 0; overflow-wrap: anywhere; }
+#stmn-settings .stmn-ai-titles-results small { display: block; opacity: .7; }
